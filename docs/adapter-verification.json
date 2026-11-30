@@ -1,0 +1,46 @@
+{
+  "verified_on": "2026-09-14",
+  "environment": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.42",
+  "method": "Official release help/version execution plus tagged source schema inspection; synthetic adapter fixtures, no scan/recovery integration.",
+  "tools": [
+    {
+      "tool": "nuclei",
+      "version": "3.4.10",
+      "source": "https://github.com/projectdiscovery/nuclei/releases/download/v3.4.10/nuclei_3.4.10_linux_amd64.zip",
+      "archive_sha256": "234c12cc5288af071abdcd6f854245b6067345556e1235cf96b76725c1004357",
+      "binary_sha256": "794b5033f3e7b40b23bcf8a4e1c886d16275e0be2aaa19f0d8716a7bcb9e1489",
+      "version_command": ["nuclei", "-version"],
+      "version_exit_code": 0,
+      "help_command": ["nuclei", "-h"],
+      "help_exit_code": 0,
+      "help_flags_observed": ["-jsonl", "-stats-json"],
+      "scan_integration_executed": false
+    },
+    {
+      "tool": "ffuf",
+      "version": "2.1.0",
+      "source": "https://github.com/ffuf/ffuf/releases/download/v2.1.0/ffuf_2.1.0_linux_amd64.tar.gz",
+      "archive_sha256": "fc2c82736c14dcbea4daf3d3cf3878c1c4773008ba45c2bc0fceba7d17b40bb5",
+      "binary_sha256": "b0183aeed13d3ccea5db79809ca4135b7561257406a0f5d6f982e0551abea4e7",
+      "version_command": ["ffuf", "-V"],
+      "version_exit_code": 0,
+      "help_command": ["ffuf", "-h"],
+      "help_exit_code": 0,
+      "help_flags_observed": ["-json"],
+      "scan_integration_executed": false
+    },
+    {
+      "tool": "hashcat",
+      "version": "7.1.2",
+      "source": "https://github.com/hashcat/hashcat/releases/download/v7.1.2/hashcat-7.1.2.7z",
+      "archive_sha256": "80db0316387794ce9d14ed376da75b8a7742972485b45db790f5f8260307ff98",
+      "binary_sha256": "9dd012781c3d48d44efc99131fdc9cfa7bfc836e5c73011cdcf1199b3b2c049a",
+      "version_command": ["hashcat.bin", "--version"],
+      "version_exit_code": 0,
+      "help_command": ["hashcat.bin", "--help"],
+      "help_exit_code": 0,
+      "help_flags_observed": ["--status", "--status-json", "--status-timer"],
+      "scan_integration_executed": false
+    }
+  ]
+}

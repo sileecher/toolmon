@@ -1,0 +1,10 @@
+name = "Plain text worker"
+executable = "/opt/my-tools/worker"
+format = "plain"
+unit = "host"
+pattern = '(?P<completed>\d+)/(?P<total>\d+) (?P<message>.*)'
+
+[fields]
+completed = "completed"
+total = "total"
+message = "message"

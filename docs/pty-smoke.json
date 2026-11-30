@@ -1,0 +1,13 @@
+{
+  "recorded_at": "2026-09-17T03:14:21+0300",
+  "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.42",
+  "python_executable": "/tmp/toolwatch-wheel-smoke/bin/python",
+  "terminal_size": "150x44",
+  "mode": "real PTY, installed offline demo",
+  "dashboard_observed": true,
+  "replay_label_observed": true,
+  "traceback_observed": false,
+  "terminal_bytes_observed": 65166,
+  "quit_key": "q",
+  "exit_code": 0
+}

@@ -1,0 +1,17 @@
+name = "Local demo worker"
+executable = "/opt/my-tools/worker.py"
+aliases = ["local-worker"]
+argv_contains = []
+parent_names = []
+log_path = "/tmp/local-worker.jsonl"
+format = "jsonl"
+unit = "item"
+
+[fields]
+timestamp = "timestamp"
+severity = "level"
+message = "message"
+result = "result"
+completed = "completed"
+total = "total"
+rate = "rate"

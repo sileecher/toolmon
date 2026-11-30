@@ -1,0 +1,17 @@
+Screen { background: #111923; color: #e4edf5; }
+Header { background: #1b3043; color: #e4edf5; }
+#mode-banner { height: 1; background: #254858; color: #f0f6fa; padding: 0 1; text-style: bold; }
+#system { height: 2; padding: 0 1; color: #9ed9e1; }
+#toolbar, #controls { height: 3; padding: 0 1; overflow-x: auto; }
+Button { min-width: 10; margin-right: 1; }
+#jobs { height: 10; min-height: 5; border: solid #3d6575; margin: 0 1; }
+#selection { height: 2; padding: 0 1; color: #f1d38a; }
+TabbedContent { height: 1fr; min-height: 8; padding: 0 1; }
+TabPane { padding: 0; }
+#log-tools { height: 3; overflow-x: auto; }
+#log-search { width: 1fr; min-width: 18; }
+#source-filter, #severity-filter { width: 18; }
+#follow { width: 12; }
+#logs, #details, #findings, #alerts, #support { height: 1fr; background: #131f2b; border: solid #284654; }
+#health { height: 1; color: #a8bacc; padding: 0 1; }
+Footer { background: #1b3043; }
