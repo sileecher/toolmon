@@ -50,37 +50,324 @@ class Recognition:
 
 
 CATALOG = (
-    "ffuf",
+    # --- Recon, Subdomain, DNS & OSINT (Kali + Modern ProjectDiscovery/OWASP) ---
     "amass",
     "subfinder",
-    "katana",
-    "hashcat",
-    "gobuster",
-    "nuclei",
-    "nmap",
-    "httpx",
-    "naabu",
+    "assetfinder",
+    "findomain",
+    "sublist3r",
+    "knockpy",
     "dnsx",
+    "dnsrecon",
+    "dnsenum",
+    "massdns",
+    "puredns",
+    "shuffledns",
+    "fierce",
+    "theharvester",
+    "recon-ng",
+    "spiderfoot",
+    "maltego",
+    "sherlock",
+    "maigret",
+    "holehe",
+    "katana",
+    "gospider",
+    "hakrawler",
+    "gau",
+    "waybackurls",
+    "uncover",
+    "cloud_enum",
+    "trufflehog",
+    "gitleaks",
+    "shodan",
+    "censys",
+    "alterx",
+    "asnmap",
+    "mapcidr",
+    "cdncheck",
+    "chaosextract",
+    # --- Network, Port Scanning, AD & Sniffing (Kali + Modern) ---
+    "nmap",
+    "masscan",
+    "naabu",
+    "rustscan",
+    "zmap",
+    "unicornscan",
+    "netdiscover",
+    "arp-scan",
+    "fping",
+    "hping3",
+    "nbtscan",
+    "enum4linux",
+    "enum4linux-ng",
+    "smbclient",
+    "smbmap",
+    "rpcclient",
+    "snmpwalk",
+    "onesixtyone",
+    "ldapsearch",
+    "netexec",
+    "crackmapexec",
+    "evil-winrm",
+    "impacket",
+    "bloodhound-python",
+    "certipy",
+    "kerbrute",
+    "responder",
+    "mitm6",
+    "bettercap",
+    "ettercap",
+    "tcpdump",
+    "tshark",
+    "ngrep",
+    "socat",
+    "chisel",
+    "ligolo-ng",
+    "proxychains",
+    # --- Web Fuzzing, Crawling, TLS & Vulnerability Scanning ---
+    "ffuf",
+    "gobuster",
     "feroxbuster",
     "dirsearch",
+    "dirb",
+    "wfuzz",
+    "nikto",
+    "nuclei",
+    "httpx",
+    "httprobe",
+    "whatweb",
+    "wafw00f",
+    "wpscan",
+    "joomscan",
+    "droopescan",
     "sqlmap",
+    "dalfox",
+    "xsstrike",
+    "commix",
+    "arjun",
+    "paramspider",
+    "kiterunner",
+    "zaproxy",
+    "burpsuite",
+    "caido",
+    "mitmproxy",
+    "mitmdump",
+    "testssl",
+    "sslyze",
+    "sslscan",
+    "tlsx",
+    "interactsh-client",
+    "cvemap",
+    # --- Password Cracking, Brute-force & Wireless (Kali) ---
+    "hashcat",
+    "john",
+    "hydra",
+    "medusa",
+    "ncrack",
+    "patator",
+    "cewl",
+    "crunch",
+    "ophcrack",
+    "fcrackzip",
+    "pdfcrack",
+    "rarcrack",
+    "aircrack-ng",
+    "airodump-ng",
+    "aireplay-ng",
+    "wifite",
+    "hcxdumptool",
+    "hcxpcapngtool",
+    "reaver",
+    "bully",
+    "kismet",
+    # --- Exploitation, RE, Forensics & Malware Analysis ---
+    "msfconsole",
+    "msfvenom",
+    "searchsploit",
+    "sliver-server",
+    "sliver-client",
+    "havoc",
+    "ghidra",
+    "radare2",
+    "rizin",
+    "binwalk",
+    "volatility",
+    "autopsy",
+    "foremost",
+    "scalpel",
+    "exiftool",
+    "steghide",
+    "stegseek",
+    "yara",
+    "clamscan",
+    "freshclam",
+    # --- Red Hat / RHEL / Fedora / Linux Security, Audit & Compliance ---
+    "oscap",
+    "lynis",
+    "aide",
+    "rkhunter",
+    "chkrootkit",
+    "ausearch",
+    "aureport",
+    "auditctl",
+    "sealert",
+    "trivy",
+    "grype",
+    "syft",
+    "kube-bench",
+    "kube-hunter",
+    "falco",
+    "osqueryi",
+    # --- RHEL / Linux Package, Infra, Backup & Heavy Diagnostics ---
+    "dnf",
+    "yum",
+    "apt",
+    "apt-get",
+    "ansible-playbook",
+    "ansible",
+    "terraform",
+    "packer",
+    "podman",
+    "buildah",
+    "skopeo",
+    "rsync",
+    "rclone",
+    "restic",
+    "borg",
+    "sos",
+    "sosreport",
+    "strace",
+    "ltrace",
+    "perf",
+    "bpftrace",
+    "iotop",
+    "iftop",
+    "nethogs",
+    "sysbench",
+    "stress-ng",
+    "iperf3",
+    "fio",
 )
+_CATALOG_SET = frozenset(CATALOG)
+_CATALOG_COMM15 = {name[:15]: name for name in CATALOG if len(name) > 15}
+
+# Unambiguous alternate binary/script/jar names mapped to canonical CATALOG names.
+TOOL_ALIASES: dict[str, str] = {
+    "nxc": "netexec",
+    "cme": "crackmapexec",
+    "proxychains4": "proxychains",
+    "zap": "zaproxy",
+    "burp": "burpsuite",
+    "burpsuite_community": "burpsuite",
+    "burpsuite_pro": "burpsuite",
+    "certipy-ad": "certipy",
+    "bloodhound": "bloodhound-python",
+    "vol": "volatility",
+    "vol3": "volatility",
+    "volatility3": "volatility",
+    "msfrpcd": "msfconsole",
+    "impacket-secretsdump": "impacket",
+    "impacket-psexec": "impacket",
+    "impacket-smbexec": "impacket",
+    "impacket-wmiexec": "impacket",
+    "impacket-ntlmrelayx": "impacket",
+    "impacket-getuserspns": "impacket",
+    "impacket-getnpusers": "impacket",
+    "secretsdump": "impacket",
+    "psexec": "impacket",
+    "smbexec": "impacket",
+    "wmiexec": "impacket",
+    "ntlmrelayx": "impacket",
+    "getuserspns": "impacket",
+    "getnpusers": "impacket",
+    "smbserver": "impacket",
+    "borgmatic": "borg",
+    "dnf5": "dnf",
+}
+
 SUPPORTED_VERSIONS = {"nuclei": "3.4.10", "ffuf": "2.1.0", "hashcat": "7.1.2"}
+_STRIP_SUFFIXES = (".exe", ".bin", ".py", ".pl", ".rb", ".sh", ".jar")
 
 
 def _base(path: str) -> str:
     return PurePath(path.replace("\\", "/")).name.lower().removesuffix(".exe")
 
 
+def _normalize_stem(path: str) -> set[str]:
+    """Return normalized basename candidates (stripping common script/binary extensions)."""
+    raw = PurePath(path.replace("\\", "/")).name.lower()
+    stems = {raw}
+    current = raw
+    for _ in range(2):
+        changed = False
+        for suffix in _STRIP_SUFFIXES:
+            if current.endswith(suffix) and len(current) > len(suffix):
+                current = current[: -len(suffix)]
+                stems.add(current)
+                changed = True
+                break
+        if not changed:
+            break
+    if raw.endswith(".jar"):
+        # e.g. zap-2.15.0.jar -> zap, burpsuite_pro_v2024.1.jar -> burpsuite_pro
+        trimmed = re.sub(r"[-_]v?\d+(?:\.\d+)*.*$", "", current)
+        if trimmed:
+            stems.add(trimmed)
+    return stems
+
+
+def _extract_script(arguments: list[str], *, stop_flags: set[str], value_flags: set[str]) -> list[str]:
+    index = 0
+    while index < len(arguments):
+        argument = arguments[index]
+        if argument in stop_flags:
+            return []
+        if argument in value_flags:
+            index += 2
+            continue
+        if argument == "--":
+            return arguments[index + 1 : index + 2]
+        if not argument.startswith("-"):
+            return [argument]
+        index += 1
+    return []
+
+
+def _extract_java(arguments: list[str]) -> list[str]:
+    """Extract a -jar target or known security main class; ignore JVM flags."""
+    index = 0
+    while index < len(arguments):
+        arg = arguments[index]
+        if arg == "-jar" and index + 1 < len(arguments):
+            return [arguments[index + 1]]
+        if arg in {"-cp", "-classpath", "-p", "--module-path", "-m", "--module"}:
+            index += 2
+            continue
+        if not arg.startswith("-"):
+            # Main class like ghidra.GhidraRun or burp.StartBurp
+            root = arg.split(".", 1)[0].lower()
+            if root in _CATALOG_SET or root in TOOL_ALIASES:
+                return [root]
+            return []
+        index += 1
+    return []
+
+
 def _targets(name: str, executable: str, argv: list[str]) -> list[str]:
-    """Only inspect the executable and actual interpreter script, never operands."""
+    """Only inspect the executable and actual interpreter script/module, never operands."""
     base = _base(executable or (argv[0] if argv else name))
+    arguments = argv[1:]
     if re.fullmatch(r"python(?:\d+(?:\.\d+)*)?", base):
-        arguments = argv[1:]
         index = 0
         while index < len(arguments):
             argument = arguments[index]
-            if argument in {"-c", "-m"}:
+            if argument == "-c":
+                return []
+            if argument == "-m":
+                if index + 1 < len(arguments):
+                    module = arguments[index + 1].split(".", 1)[0]
+                    return [module]
                 return []
             if argument in {"-W", "-X"}:
                 index += 2
@@ -91,6 +378,18 @@ def _targets(name: str, executable: str, argv: list[str]) -> list[str]:
                 return [argument]
             index += 1
         return []
+    if re.fullmatch(r"ruby(?:\d+(?:\.\d+)*)?", base):
+        return _extract_script(arguments, stop_flags={"-e"}, value_flags={"-I", "-r", "-C", "-E", "-K", "-F"})
+    if re.fullmatch(r"perl(?:\d+(?:\.\d+)*)?", base):
+        return _extract_script(arguments, stop_flags={"-e", "-E"}, value_flags={"-I", "-M", "-m", "-x"})
+    if base in {"sh", "bash", "dash", "zsh"}:
+        return _extract_script(arguments, stop_flags={"-c", "-s"}, value_flags={"-o", "+o"})
+    if base in {"node", "nodejs", "deno", "bun"}:
+        return _extract_script(
+            arguments, stop_flags={"-e", "--eval", "-p", "--print"}, value_flags={"-r", "--require"}
+        )
+    if base == "java":
+        return _extract_java(arguments)
     return [target for target in [executable, argv[0] if argv else "", name] if target]
 
 
@@ -103,7 +402,9 @@ def recognize_process(
 ) -> Recognition | None:
     arguments = list(argv or [])
     targets = _targets(name, executable or "", arguments)
-    bases = {_base(target).removesuffix(".py") for target in targets}
+    bases: set[str] = set()
+    for target in targets:
+        bases.update(_normalize_stem(target))
     for tool in custom_tools:
         exact_path = any(target == tool.executable for target in targets)
         alias_match = bool(bases.intersection(alias.lower() for alias in tool.aliases))
@@ -114,21 +415,36 @@ def recognize_process(
         if tool.parent_names and (parent_name or "") not in tool.parent_names:
             continue
         return Recognition(tool.name, "explicit custom path/alias and matching rules")
-    for candidate in CATALOG:
-        if candidate not in bases:
-            continue
-        if candidate == "httpx":
-            path_context = any(
-                "projectdiscovery" in target.lower() or "/go/bin/httpx" in target for target in targets
-            )
-            pd_flags = {"-sc", "-status-code", "-title", "-tech-detect", "-td", "-probe", "-ip", "-cdn"}
-            # The Python package's console command has the same basename. A
-            # single ambiguous name (including /usr/bin/httpx) is insufficient.
-            python_context = re.fullmatch(r"python(?:\d+(?:\.\d+)*)?", _base(executable or ""))
-            if python_context or not (path_context or pd_flags.intersection(arguments)):
-                return None
-        return Recognition(candidate, "executable/script basename and command context (heuristic)")
-    return None
+
+    matched_tool: str | None = None
+    for base in bases:
+        if base in _CATALOG_SET:
+            matched_tool = base
+            break
+    if matched_tool is None:
+        for base in bases:
+            alias_target = TOOL_ALIASES.get(base)
+            if alias_target is not None:
+                matched_tool = alias_target
+                break
+    if matched_tool is None:
+        for base in bases:
+            if len(base) == 15 and base in _CATALOG_COMM15:
+                matched_tool = _CATALOG_COMM15[base]
+                break
+    if matched_tool is None:
+        return None
+    if matched_tool == "httpx":
+        path_context = any(
+            "projectdiscovery" in target.lower() or "/go/bin/httpx" in target for target in targets
+        )
+        pd_flags = {"-sc", "-status-code", "-title", "-tech-detect", "-td", "-probe", "-ip", "-cdn"}
+        # The Python package's console command has the same basename. A
+        # single ambiguous name (including /usr/bin/httpx) is insufficient.
+        python_context = re.fullmatch(r"python(?:\d+(?:\.\d+)*)?", _base(executable or ""))
+        if python_context or not (path_context or pd_flags.intersection(arguments)):
+            return None
+    return Recognition(matched_tool, "executable/script basename and command context (heuristic)")
 
 
 def finite_number(value: Any) -> float | None:

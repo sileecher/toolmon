@@ -162,3 +162,27 @@ def test_suggest_log_paths_resolves_cwd_and_skips_hashcat_outfile():
     assert suggest_log_paths("ffuf", ["ffuf", "-of", "json", "-o", "/abs/ffuf.json"], "/tmp/work") == [
         "/abs/ffuf.json"
     ]
+
+
+def test_expanded_interpreters_jars_aliases_and_comm_truncation():
+    # Ruby, Perl, Shell wrappers, Python -m, Java JARs and main classes
+    assert recognize_process("ruby", "/usr/bin/ruby", ["ruby", "/usr/bin/wpscan", "--url", "x"]).name == "wpscan"
+    assert recognize_process("perl", "/usr/bin/perl", ["perl", "/usr/bin/nikto.pl", "-h", "x"]).name == "nikto"
+    assert recognize_process("bash", "/usr/bin/bash", ["bash", "/usr/bin/testssl.sh", "x"]).name == "testssl"
+    assert recognize_process("python3", "/usr/bin/python3", ["python3", "-m", "dirsearch", "-u", "x"]).name == "dirsearch"
+    assert recognize_process("python3", "/usr/bin/python3", ["python3", "-m", "impacket.examples.secretsdump"]).name == "impacket"
+    assert recognize_process("java", "/usr/bin/java", ["java", "-Xmx4g", "-jar", "/opt/zap-2.15.0.jar"]).name == "zaproxy"
+    assert recognize_process("java", "/usr/bin/java", ["java", "-jar", "/opt/burpsuite_pro_v2025.1.jar"]).name == "burpsuite"
+    assert recognize_process("java", "/usr/bin/java", ["java", "-cp", "/opt/ghidra", "ghidra.GhidraRun"]).name == "ghidra"
+    # Aliases & suffixes & RHEL tools & 15-char Linux comm truncation
+    assert recognize_process("hashcat.bin", "/opt/hashcat/hashcat.bin", ["hashcat.bin"]).name == "hashcat"
+    assert recognize_process("nxc", "/usr/bin/nxc", ["nxc", "smb", "10.0.0.1"]).name == "netexec"
+    assert recognize_process("oscap", "/usr/bin/oscap", ["oscap", "xccdf", "eval"]).name == "oscap"
+    assert recognize_process("dnf5", "/usr/bin/dnf5", ["dnf5", "upgrade"]).name == "dnf"
+    assert recognize_process("ansible-playboo", "", []).name == "ansible-playbook"
+    # Negative cases: inline shell/ruby/perl code and unrelated operands must never match
+    assert recognize_process("bash", "/usr/bin/bash", ["bash", "-c", "nmap localhost"]) is None
+    assert recognize_process("bash", "/usr/bin/bash", ["bash"]) is None
+    assert recognize_process("ruby", "/usr/bin/ruby", ["ruby", "-e", "puts 'wpscan'"]) is None
+    assert recognize_process("perl", "/usr/bin/perl", ["perl", "-e", "print 'nikto'"]) is None
+    assert recognize_process("grep", "/usr/bin/grep", ["grep", "amass", "out.log"]) is None

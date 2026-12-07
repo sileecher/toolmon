@@ -19,10 +19,13 @@ uv run --locked toolwatch
 ```
 
 - **Otomatik keşif (`o` / Auto: ON):** Canlı modda başka terminallerde çalışan
-  tanınan araçlar (`amass`, `nmap`, `ffuf`, `nuclei`, `hashcat`, `sqlmap` ve
-  eklediğin custom tool'lar) her 3 saniyede bir otomatik olarak tabloya eklenir;
-  `-o` gibi log bayrakları varsa otomatik bağlanır. `o` ile açıp kapatabilir,
-  `x` ile çıkardığın sürecin tekrar eklenmesini engelleyebilirsin.
+  tanınan araçlar (Kali, Red Hat/RHEL ve güncel 160+ araç: `amass`, `nmap`,
+  `ffuf`, `nuclei`, `hashcat`, `sqlmap`, `hydra`, `nikto`, `wpscan`, `netexec`,
+  `oscap`, `trivy`, `dnf`, `ansible-playbook` vb. + custom tool'lar) her 3
+  saniyede bir otomatik olarak tabloya eklenir; Python (`-m` dahil), Ruby, Perl,
+  Java `-jar`, shell wrapper ve alias'ları tanır, `-o` gibi log bayraklarını
+  otomatik bağlar. `o` ile açıp kapatabilir, `x` ile çıkardığın sürecin tekrar
+  eklenmesini engelleyebilirsin.
 - `d`: tüm çalışan process'leri manuel gör ve seç (tanınan tool'lar ve kendi
   kullanıcın üstte listelenir). Başka terminaldeki mevcut stdout/stderr sonradan
   alınmış gibi gösterilmez.

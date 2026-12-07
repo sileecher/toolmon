@@ -53,16 +53,20 @@ outside the checkout. [Türkçe hızlı başlangıç](docs/QUICKSTART_TR.md).
 ## Operating modes
 
 **Discover / Attach & Auto-discover:** In live mode, Toolwatch automatically
-discovers and attaches recognized catalog and custom tools (such as `amass`,
-`nmap`, `ffuf`, `nuclei`, `hashcat`, `sqlmap`, etc.) every `discover_interval`
+discovers and attaches recognized catalog tools (160+ Kali, Red Hat/RHEL and
+modern security/ops CLIs including `amass`, `nmap`, `ffuf`, `nuclei`, `hashcat`,
+`sqlmap`, `hydra`, `nikto`, `wpscan`, `netexec`, `oscap`, `trivy`, `dnf`,
+`ansible-playbook`, etc., plus your custom tools) every `discover_interval`
 seconds (3s by default) and links any suggested output/log file flag (`-o`,
-`-oA`, etc.). Press `o` (or click **Auto: ON/OFF**) to pause/resume
-auto-discovery, or pass `--no-auto-discover`. Manually detaching a job with `x`
-keeps it dismissed from auto-discovery. Press `d` at any time to browse all
-accessible processes and attach any PID manually. Without a log, the UI says
-**“Log kaynağı bağlı değil / No log source attached”** and keeps collecting
-metrics. Existing stdout/stderr is not assumed readable; `/proc/PID/fd`, pipes
-and terminals are never consumed.
+`-oA`, etc.). Recognition handles native binaries, Python scripts/`-m` modules,
+Ruby, Perl, Node, shell wrappers, Java `-jar`/main classes, common aliases and
+15-character Linux `comm` truncation without matching inline code or operands.
+Press `o` (or click **Auto: ON/OFF**) to pause/resume auto-discovery, or pass
+`--no-auto-discover`. Manually detaching a job with `x` keeps it dismissed from
+auto-discovery. Press `d` at any time to browse all accessible processes and
+attach any PID manually. Without a log, the UI says **“Log kaynağı bağlı değil /
+No log source attached”** and keeps collecting metrics. Existing stdout/stderr
+is not assumed readable; `/proc/PID/fd`, pipes and terminals are never consumed.
 
 **Managed Run:** press `r` and enter either a normal command line (split via
 `shlex`, e.g. `python3 -u scripts/dummy_tool.py`) or an explicit JSON argument
