@@ -180,3 +180,35 @@ async def test_duplicate_attach_reuses_job_and_detach_leaves_process_alive(tmp_p
             child.kill()
             await child.wait()
         await monitor.stop()
+
+
+async def test_auto_discover_attaches_recognized_tool_and_respects_dismiss(tmp_path):
+    script = tmp_path / "amass.py"
+    script.write_text("import time\ntime.sleep(20)\n", encoding="utf-8")
+    out_log = tmp_path / "amass.log"
+    child = await asyncio.create_subprocess_exec(sys.executable, str(script), "-o", str(out_log))
+    monitor = Monitor(
+        tmp_path / "state",
+        Settings(metric_interval=0.5, tail_interval=0.1, discover_interval=1.0, auto_discover=True),
+        tools_dir=tmp_path / "tools",
+    )
+    try:
+        await monitor.start()
+        await wait_until(lambda: any(j.pid == child.pid for j in monitor.jobs.values()))
+        job = next(j for j in monitor.jobs.values() if j.pid == child.pid)
+        assert job.name == "amass"
+        assert job.log_path == str(out_log)
+        # Second scan must not duplicate the attached job.
+        assert await monitor.scan_and_attach() == []
+        # Removing/detaching the job must prevent auto-discover from re-attaching it.
+        await monitor.remove(job.id)
+        assert await monitor.scan_and_attach() == []
+        assert not any(j.pid == child.pid for j in monitor.jobs.values())
+        # Explicit manual attach clears the dismissal.
+        reattached = await monitor.attach(child.pid)
+        assert reattached.pid == child.pid
+    finally:
+        if child.returncode is None:
+            child.kill()
+            await child.wait()
+        await monitor.stop()

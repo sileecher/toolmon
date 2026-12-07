@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 import time
 import uuid
 from collections import deque
@@ -13,7 +14,7 @@ from typing import Any
 
 import psutil
 
-from .adapters import detect_level, get_adapter, recognize_process
+from .adapters import detect_level, get_adapter, recognize_process, suggest_log_paths
 from .analytics import AlertEngine, ProgressEstimator
 from .config import CustomAdapter, ToolDefinition, load_tool
 from .demo_data import validate_events
@@ -26,6 +27,7 @@ from .processes import (
     control_tree,
     discover,
     inspect_process,
+    process_cwd,
     sample_system,
 )
 from .supervisor import (
@@ -185,11 +187,15 @@ class Monitor:
         *,
         replay: bool = False,
         tools_dir: Path | None = None,
+        auto_discover: bool | None = None,
     ):
         self.settings = settings or Settings()
         self.state_dir = state_dir
         self.tools_dir = tools_dir or config_dir() / "tools"
         self.replay = replay
+        self.auto_discover = (
+            False if replay else (self.settings.auto_discover if auto_discover is None else bool(auto_discover))
+        )
         self.jobs: dict[str, Job] = {}
         self.system: dict = {}
         self.system_alerts = AlertEngine()
@@ -201,6 +207,7 @@ class Monitor:
         self.running = False
         self._stop_event = asyncio.Event()
         self._saved_jobs: dict[str, dict] = {}
+        self._dismissed: set[ProcessIdentity] = set()
 
     async def start(self):
         await asyncio.to_thread(self.state_dir.mkdir, parents=True, exist_ok=True, mode=0o700)
@@ -223,6 +230,46 @@ class Monitor:
             asyncio.create_task(self._tail_loop()),
             asyncio.create_task(self._consume_loop()),
         ]
+        if not self.replay:
+            self.tasks.append(asyncio.create_task(self._discover_loop()))
+
+    def set_auto_discover(self, enabled: bool) -> None:
+        self.auto_discover = False if self.replay else bool(enabled)
+
+    async def scan_and_attach(self) -> list[Job]:
+        """Auto-attach recognized catalog/custom tools not already watched or dismissed."""
+        if self.replay or not self.auto_discover:
+            return []
+        rows = await self.processes()
+        attached: list[Job] = []
+        my_pid = os.getpid()
+        for row in rows:
+            if row["recognized"] == "generic" or row["pid"] == my_pid:
+                continue
+            identity = ProcessIdentity(row["pid"], row["create_time"])
+            if identity in self._dismissed or self.find_live(identity) is not None:
+                continue
+            try:
+                cwd = await asyncio.to_thread(process_cwd, row["pid"])
+                suggestions = suggest_log_paths(row["recognized"], row.get("cmdline") or [], cwd)
+                job = await self.attach(
+                    row["pid"],
+                    log_path=suggestions[0] if suggestions else None,
+                    expected_create_time=identity.create_time,
+                )
+                attached.append(job)
+            except (ProcessUnavailable, ProcessPermissionError, ValueError, OSError):
+                continue
+        return attached
+
+    async def _discover_loop(self):
+        while self.running:
+            if self.auto_discover:
+                try:
+                    await self.scan_and_attach()
+                except Exception as exc:
+                    self.errors.append(sanitize(f"Auto-discover: {exc}"))
+            await self._pause(self.settings.discover_interval)
 
     async def reload_tools(self):
         def read():
@@ -286,6 +333,7 @@ class Monitor:
         identity = ProcessIdentity(pid, row["create_time"])
         if expected_create_time is not None and abs(expected_create_time - identity.create_time) > 0.001:
             raise ProcessUnavailable("PID identity changed after discovery; refresh the process list")
+        self._dismissed.discard(identity)
         existing = self.find_live(identity)
         if existing is not None:
             if log_path:
@@ -470,6 +518,12 @@ class Monitor:
             await asyncio.to_thread(delete_managed, job.managed, self.state_dir / "jobs")
         async with job.tail_lock:
             self.jobs.pop(job_id, None)
+            if job.identity is not None:
+                self._dismissed.add(job.identity)
+                if len(self._dismissed) > 2048:
+                    for old in list(self._dismissed)[:1024]:
+                        if old != job.identity:
+                            self._dismissed.discard(old)
             for tail in (job.tail, job.extra_tail):
                 if tail:
                     await asyncio.to_thread(tail.close)

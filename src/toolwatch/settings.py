@@ -27,6 +27,8 @@ def state_dir() -> Path:
 class Settings(BaseModel):
     model_config = ConfigDict(extra="forbid", validate_assignment=True)
     app_name: str = Field(default=APP_NAME, min_length=1, max_length=60)
+    auto_discover: bool = True
+    discover_interval: float = Field(default=3.0, ge=1.0, le=60)
     metric_interval: float = Field(default=1.5, ge=0.5, le=60)
     tail_interval: float = Field(default=0.25, ge=0.1, le=10)
     render_interval: float = Field(default=0.75, ge=0.25, le=10)

@@ -21,6 +21,11 @@ def parser() -> argparse.ArgumentParser:
     result.add_argument("--version", action="version", version=__version__)
     result.add_argument("--state-dir", type=Path, default=None)
     result.add_argument("--settings", type=Path)
+    result.add_argument(
+        "--no-auto-discover",
+        action="store_true",
+        help="Do not automatically attach recognized tools running in other terminals",
+    )
     commands = result.add_subparsers(dest="command")
     demo = commands.add_parser(
         "demo", help="Run an offline replay; never launches tools or connects to targets"
@@ -97,7 +102,12 @@ def main(argv=None) -> int:
         if replay and args.state_dir is None:
             temporary = tempfile.TemporaryDirectory(prefix="toolwatch-replay-")
         location = args.state_dir or (Path(temporary.name) if temporary else state_dir())
-        monitor = Monitor(location, settings, replay=replay)
+        monitor = Monitor(
+            location,
+            settings,
+            replay=replay,
+            auto_discover=False if args.no_auto_discover else None,
+        )
         initial = None
         if args.command == "attach":
             initial = {

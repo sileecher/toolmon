@@ -490,16 +490,16 @@ class HistoryScreen(ModalScreen):
 
 HELP = """Toolwatch keyboard guide
 
-d  Discover / attach             r  Managed run (command or JSON argv)
-n  Re-run managed job            a  Attach a log file
-x  Remove / detach job           X  Clear finished jobs
-c  Add custom tool               h  Local retained history
-f  Freeze/unfreeze log view      p  Suspend selected process
-u  Resume selected process       t  Graceful terminate
-k  Force kill (confirmation)     y  Copy PID
-m  Copy masked command           l  Copy log path
-e  Export filtered log buffer    ?  This help
-q / Ctrl+Q  Close UI; managed jobs continue
+d  Discover / attach             o  Toggle auto-discover (ON by default)
+r  Managed run (command or JSON) n  Re-run managed job
+a  Attach a log file             x  Remove / detach job
+X  Clear finished jobs           c  Add custom tool
+h  Local retained history        f  Freeze/unfreeze log view
+p  Suspend selected process      u  Resume selected process
+t  Graceful terminate            k  Force kill (confirmation)
+y  Copy PID                      m  Copy masked command
+l  Copy log path                 e  Export filtered log buffer
+?  This help                     q / Ctrl+Q  Close UI; managed jobs continue
 
 Tab / Shift+Tab moves focus. Enter selects a row; mouse and resizing work.
 Logs: literal search + source/severity filters. Uncheck Follow to scroll.
@@ -566,6 +566,7 @@ class ToolwatchApp(App):
         Binding("l", "copy_path", "Copy log path", show=False),
         Binding("e", "export", "Export logs", show=False),
         Binding("n", "rerun", "Re-run", show=False),
+        Binding("o", "auto_discover", "Auto-discover", show=False),
         Binding("x", "remove", "Remove job", show=False),
         Binding("X", "clear_finished", "Clear finished", show=False),
     ]
@@ -608,6 +609,7 @@ class ToolwatchApp(App):
         )
         with Horizontal(id="toolbar"):
             yield Button("Discover", id="discover")
+            yield Button("Auto: ON" if self.monitor.auto_discover else "Auto: OFF", id="auto-discover")
             yield Button("Managed run", id="run")
             yield Button("Re-run", id="rerun")
             yield Button("Attach log", id="bind-log")
@@ -819,8 +821,11 @@ class ToolwatchApp(App):
             )
         for key in ("suspend", "resume", "terminate", "kill"):
             self.query_one(f"#{key}", Button).disabled = not self.job or not self.job.controllable
-        for key in ("discover", "run", "bind-log"):
+        for key in ("discover", "auto-discover", "run", "bind-log"):
             self.query_one(f"#{key}", Button).disabled = self.monitor.replay
+        self.query_one("#auto-discover", Button).label = (
+            "Auto: ON" if self.monitor.auto_discover else "Auto: OFF"
+        )
         self.query_one("#bind-log", Button).disabled = self.monitor.replay or not self.job
         self.query_one("#rerun", Button).disabled = (
             self.monitor.replay
@@ -1056,6 +1061,20 @@ class ToolwatchApp(App):
         if self.monitor.replay or not self.monitor.running:
             return
         self.push_screen(DiscoverScreen(self.monitor), self.attach_selected)
+
+    def action_auto_discover(self):
+        if self.monitor.replay or not self.monitor.running:
+            return
+        enabled = not self.monitor.auto_discover
+        self.monitor.set_auto_discover(enabled)
+        if enabled:
+            self.run_worker(self._run_auto_scan())
+        self.notify(f"Auto-discover {'enabled' if enabled else 'paused'}")
+        self.refresh_view()
+
+    async def _run_auto_scan(self):
+        await self.monitor.scan_and_attach()
+        self.refresh_view()
 
     def attach_selected(self, row):
         if row:

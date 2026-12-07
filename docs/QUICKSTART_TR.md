@@ -18,9 +18,14 @@ gerçek process kontrolleri kapalıdır. Normal uygulama:
 uv run --locked toolwatch
 ```
 
-- `d`: çalışan process seç (tanınan tool'lar ve kendi kullanıcın üstte listelenir);
-  komut bayraklarından log dosyası önerilir. Başka terminaldeki mevcut stdout/stderr
-  sonradan alınmış gibi gösterilmez.
+- **Otomatik keşif (`o` / Auto: ON):** Canlı modda başka terminallerde çalışan
+  tanınan araçlar (`amass`, `nmap`, `ffuf`, `nuclei`, `hashcat`, `sqlmap` ve
+  eklediğin custom tool'lar) her 3 saniyede bir otomatik olarak tabloya eklenir;
+  `-o` gibi log bayrakları varsa otomatik bağlanır. `o` ile açıp kapatabilir,
+  `x` ile çıkardığın sürecin tekrar eklenmesini engelleyebilirsin.
+- `d`: tüm çalışan process'leri manuel gör ve seç (tanınan tool'lar ve kendi
+  kullanıcın üstte listelenir). Başka terminaldeki mevcut stdout/stderr sonradan
+  alınmış gibi gösterilmez.
 - `r` / `n`: normal komut satırı veya JSON argüman listesiyle komut başlat (shell
   kullanılmaz, isteğe bağlı çalışma dizini ve satır tamponlama ile) / bitmiş işi
   tekrar çalıştır.
