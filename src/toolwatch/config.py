@@ -35,8 +35,10 @@ class ToolDefinition(BaseModel):
     fields: dict[str, str] = Field(default_factory=dict, max_length=7)
     pattern: str | None = Field(default=None, max_length=512)
     unit: str = Field(min_length=1, max_length=32)
+    description: str | None = Field(default=None, max_length=512)
+    repo: str | None = Field(default=None, max_length=512)
 
-    @field_validator("name", "executable", "unit", "log_path")
+    @field_validator("name", "executable", "unit", "log_path", "description", "repo")
     @classmethod
     def no_controls(cls, value: str | None) -> str | None:
         if value is not None and any(ord(character) < 32 or ord(character) == 127 for character in value):
@@ -84,6 +86,10 @@ class ToolDefinition(BaseModel):
         elif self.fields and self.format == "plain":
             raise ValueError("plain field mappings require a pattern")
         return self
+
+
+def tool_slug(name: str) -> str:
+    return regex.sub(r"[^a-zA-Z0-9_-]+", "-", name).strip("-") or "custom"
 
 
 def load_tool(path: str | Path) -> ToolDefinition:

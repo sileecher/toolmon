@@ -48,6 +48,8 @@ tekrar açıp bağlan. İşi bitirmek için ayrıca Terminate kullan.
 ```bash
 uv run --locked toolwatch attach 12345 --log /tmp/my-tool.jsonl
 uv run --locked toolwatch run --name local-demo -- python3 -u scripts/dummy_tool.py
+uv run --locked toolwatch -addtool oneforall --git https://github.com/shmilylty/OneForAll --info "Subdomain aracı"
+uv run --locked toolwatch list-tools
 uv run --locked toolwatch demo --headless --duration 3
 ```
 

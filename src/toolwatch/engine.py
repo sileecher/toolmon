@@ -208,6 +208,7 @@ class Monitor:
         self._stop_event = asyncio.Event()
         self._saved_jobs: dict[str, dict] = {}
         self._dismissed: set[ProcessIdentity] = set()
+        self._tools_signature: tuple[tuple[str, int, int], ...] = ()
 
     async def start(self):
         await asyncio.to_thread(self.state_dir.mkdir, parents=True, exist_ok=True, mode=0o700)
@@ -240,6 +241,7 @@ class Monitor:
         """Auto-attach recognized catalog/custom tools not already watched or dismissed."""
         if self.replay or not self.auto_discover:
             return []
+        await self._reload_tools_if_changed()
         rows = await self.processes()
         attached: list[Job] = []
         my_pid = os.getpid()
@@ -271,18 +273,36 @@ class Monitor:
                     self.errors.append(sanitize(f"Auto-discover: {exc}"))
             await self._pause(self.settings.discover_interval)
 
+    def _tools_state(self) -> tuple[tuple[str, int, int], ...]:
+        if not self.tools_dir.is_dir():
+            return ()
+        entries = []
+        for path in sorted(self.tools_dir.glob("*.toml"))[:200]:
+            try:
+                st = path.stat()
+                entries.append((path.name, st.st_mtime_ns, st.st_size))
+            except OSError:
+                continue
+        return tuple(entries)
+
     async def reload_tools(self):
         def read():
             result, errors = [], []
+            sig = self._tools_state()
             for path in sorted(self.tools_dir.glob("*.toml"))[:200]:
                 try:
                     result.append(load_tool(path))
                 except Exception as exc:
                     errors.append(f"Custom tool {path.name}: {exc}")
-            return result, errors
+            return result, errors, sig
 
-        self.custom_tools, errors = await asyncio.to_thread(read)
+        self.custom_tools, errors, self._tools_signature = await asyncio.to_thread(read)
         self.errors.extend(sanitize(e) for e in errors)
+
+    async def _reload_tools_if_changed(self):
+        current = await asyncio.to_thread(self._tools_state)
+        if current != self._tools_signature:
+            await self.reload_tools()
 
     def adapter_for(self, name: str | None, version: str | None = None, best_effort: bool = False):
         for definition in self.custom_tools:

@@ -132,3 +132,46 @@ def test_changed_definition_is_revalidated_before_preview():
     tool.fields["unsupported"] = "data"
     with pytest.raises(ValidationError):
         preview_parser(tool, '{"data":"value"}')
+
+
+def test_cli_add_list_remove_tool_with_shorthand_and_metadata(tmp_path, capsys):
+    from toolwatch.adapters import recognize_process
+    from toolwatch.cli import main
+
+    tools = tmp_path / "tools"
+    code = main(
+        [
+            "--tools-dir",
+            str(tools),
+            "-addtool",
+            "oneforall",
+            "--git",
+            "https://github.com/shmilylty/OneForAll",
+            "--info",
+            "Subdomain enumeration tool",
+            "--alias",
+            "ofa",
+        ]
+    )
+    assert code == 0
+    saved = load_tool(tools / "oneforall.toml")
+    assert saved.name == "oneforall"
+    assert saved.repo == "https://github.com/shmilylty/OneForAll"
+    assert saved.description == "Subdomain enumeration tool"
+    assert "oneforall" in saved.aliases and "ofa" in saved.aliases
+    assert (
+        recognize_process(
+            "python3", "/usr/bin/python3", ["python3", "/opt/OneForAll/oneforall.py", "--target", "x"], custom_tools=[saved]
+        ).name
+        == "oneforall"
+    )
+    # Duplicate without --force fails cleanly
+    assert main(["--tools-dir", str(tools), "add-tool", "oneforall"]) == 2
+    # --force overwrites
+    assert main(["--tools-dir", str(tools), "add-tool", "oneforall", "--force", "--info", "Updated"]) == 0
+    assert load_tool(tools / "oneforall.toml").description == "Updated"
+    assert main(["--tools-dir", str(tools), "list-tools"]) == 0
+    out = capsys.readouterr().out
+    assert "oneforall" in out and "Updated" in out
+    assert main(["--tools-dir", str(tools), "remove-tool", "oneforall"]) == 0
+    assert not (tools / "oneforall.toml").exists()

@@ -318,6 +318,8 @@ class CustomToolScreen(ModalScreen):
         ("argv-contains", "Required argument tokens (comma separated)", ""),
         ("parent-names", "Allowed parent process names (comma separated)", ""),
         ("tool-log", "Optional log file (may appear later)", ""),
+        ("tool-repo", "Optional Git repository / URL", ""),
+        ("tool-desc", "Optional description / note", ""),
         ("unit", "Required counter unit: request, host, item…", ""),
         ("pattern", "Plain text: limited regex with named capture groups (optional)", ""),
         ("transfer-path", "TOML import / export path", ""),
@@ -375,6 +377,8 @@ class CustomToolScreen(ModalScreen):
             argv_contains=many("argv-contains"),
             parent_names=many("parent-names"),
             log_path=value("tool-log") or None,
+            repo=value("tool-repo") or None,
+            description=value("tool-desc") or None,
             unit=value("unit"),
             pattern=value("pattern") or None,
             format=self.query_one("#format", Select).value,
@@ -397,6 +401,8 @@ class CustomToolScreen(ModalScreen):
                     "argv-contains": ",".join(definition.argv_contains),
                     "parent-names": ",".join(definition.parent_names),
                     "tool-log": definition.log_path or "",
+                    "tool-repo": definition.repo or "",
+                    "tool-desc": definition.description or "",
                     "unit": definition.unit,
                     "pattern": definition.pattern or "",
                 }
@@ -1020,9 +1026,16 @@ class ToolwatchApp(App):
     def render_support(self, job):
         support = self.query_one("#support", RichLog)
         support.clear()
+        extra = ""
+        definition = getattr(job.adapter, "definition", None)
+        if definition is not None:
+            if definition.repo:
+                extra += f"\nRepo: {definition.repo}"
+            if definition.description:
+                extra += f"\nInfo: {definition.description}"
         support.write(
             Text(
-                f"Adapter: {job.adapter.name}\n{job.notice}\n\n"
+                f"Adapter: {job.adapter.name}{extra}\n{job.notice}\n\n"
                 + "\n".join(f"{key}: {value}" for key, value in asdict(job.adapter.support).items())
                 + "\n\nRecognition is not full integration. Suspend/resume are OS signals, not checkpoint restore. No tool-specific checkpoint controls are enabled in this release."
             )

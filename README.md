@@ -32,6 +32,11 @@ uv run --locked toolwatch attach 12345 --log /path/to/output.jsonl
 # Harmless local managed run with concurrent stdout/stderr capture
 uv run --locked toolwatch run --name local-demo -- python3 -u scripts/dummy_tool.py
 
+# Register a custom tool from the CLI (picked up automatically by auto-discover)
+uv run --locked toolwatch -addtool oneforall --git https://github.com/shmilylty/OneForAll --info "Subdomain enumeration"
+uv run --locked toolwatch list-tools
+uv run --locked toolwatch remove-tool oneforall
+
 # Machine-readable offline smoke run
 uv run --locked toolwatch demo --headless --duration 3
 ```
